@@ -1,0 +1,123 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-surface: #F7F2E7;
+}
+
+@layer base {
+  /* Default: Sıcak Kâğıt (Warm Paper) — Reduces 450–480nm blue light glare & eliminates #FFF luminance fatigue */
+  :root,
+  [data-theme="kagit"] {
+    --font-display: 'Outfit', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --color-surface: #F7F2E7;
+    --color-slate-50: #EFE9DC;
+    --color-slate-100: #E6DEC9;
+    --color-slate-200: #D7CCB3;
+    --color-slate-300: #C4B699;
+    --color-slate-400: #8C7F6A;
+    --color-slate-500: #6E6251;
+    --color-slate-600: #574D3E;
+    --color-slate-700: #423A2E;
+    --color-slate-800: #302A21;
+    --color-slate-900: #221D17;
+    --color-slate-950: #17130F;
+  }
+
+  /* Doğa Yeşili (Botanical Sage) — Desaturated ~555nm photopic-peak green reduces ciliary muscle accommodation fatigue */
+  [data-theme="doga"] {
+    --color-surface: #EEF4EF;
+    --color-slate-50: #E3ECE5;
+    --color-slate-100: #D5E2D8;
+    --color-slate-200: #C0D3C4;
+    --color-slate-300: #A8C1AE;
+    --color-slate-400: #6F8877;
+    --color-slate-500: #556E5E;
+    --color-slate-600: #415A4B;
+    --color-slate-700: #304739;
+    --color-slate-800: #22362A;
+    --color-slate-900: #17261D;
+    --color-slate-950: #0F1A13;
+  }
+
+  /* Yumuşak Gündüz (Low-Glare Matte Stone) — Bright-room legibility without harsh pure-white #FFFFFF glare */
+  [data-theme="gunduz"] {
+    --color-surface: #F1F4F7;
+    --color-slate-50: #E6ECF1;
+    --color-slate-100: #DAE2EA;
+    --color-slate-200: #C7D2DD;
+    --color-slate-300: #B0BFCB;
+    --color-slate-400: #728296;
+    --color-slate-500: #5A6B80;
+    --color-slate-600: #45566B;
+    --color-slate-700: #334357;
+    --color-slate-800: #233144;
+    --color-slate-900: #152030;
+    --color-slate-950: #0D1521;
+  }
+
+  /* Gece Modu (Anti-Halation Deep Slate) — Low evening luminance & soft starlight ink prevent astigmatic halation */
+  [data-theme="gece"] {
+    --color-surface: #152036;
+    --color-slate-50: #EFF4FA;
+    --color-slate-100: #E4EBF5;
+    --color-slate-200: #CED8E6;
+    --color-slate-300: #B4C2D6;
+    --color-slate-400: #8D9DB5;
+    --color-slate-500: #6E809B;
+    --color-slate-600: #4C5F7A;
+    --color-slate-700: #304160;
+    --color-slate-800: #1F2D47;
+    --color-slate-900: #152036;
+    --color-slate-950: #0D1526;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    background-color: var(--color-slate-50);
+    color: var(--color-slate-900);
+  }
+
+  html.dark {
+    background-color: var(--color-slate-950);
+    color: var(--color-slate-100);
+    letter-spacing: 0.008em;
+  }
+
+  body {
+    background-color: inherit;
+    color: inherit;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-math, .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

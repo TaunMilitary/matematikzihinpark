@@ -1,11 +1,24 @@
-<div align="center">
+# matematikzihinpark — ZihinPark (7. Sınıf Matematik ve Fen Bilimleri)
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+2026–2027 MEB Türkiye Yüzyılı Maarif Modeli (TYMM) 7. sınıf Matematik ve Fen Bilimleri dersleri için geliştirilmiş; göz sağlığı temalı, çevrimdışı çalışabilen (PWA), sanal laboratuvarlı ve yapay zekâ öğretmenli dijital eğitim platformu.
 
-  <h1>Built with AI Studio</h2>
+## Hızlı Başlangıç (Yerel Çalıştırma)
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+```bash
+npm install
+cp .env.example .env
+# .env içine GEMINI_API_KEY değerinizi ekleyin (opsiyonel; API anahtarı olmadan da dersler ve oyunlar çevrimdışı çalışır)
+npm run dev
+```
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+Uygulama `http://localhost:3000` adresinde açılır.
 
-</div>
+## GitHub Actions ile Android APK Derleme
+
+Bilgisayarınıza Android Studio kurmadan doğrudan `.apk` üretmek için:
+
+1. Bu depoda üst menüden **Actions** sekmesini açın.
+2. **Build Android APK** iş akışını seçin ve **Run workflow** butonuna tıklayın.
+3. İşlem tamamlandığında **Artifacts** bölümünden **`ZihinPark-debug-apk`** dosyasını indirip Android cihazınıza kurun.
+
+Yerel Android Studio / Google Play imzalı `.aab` derleme adımları için `ANDROID_BUILD.md` dosyasına bakın.

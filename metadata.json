@@ -1,0 +1,6 @@
+{
+  "name": "ZihinPark",
+  "description": "7. sınıf Türkiye Yüzyılı Maarif Modeli Matematik ve Fen Bilimleri için yapay zekâ destekli, çevrimdışı çalışan dijital eğitim ve gelişim platformu.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
