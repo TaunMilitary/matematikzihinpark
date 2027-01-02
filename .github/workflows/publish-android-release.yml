@@ -1,0 +1,71 @@
+name: Publish Android Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release etiketi (örn. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
+      asset_branch:
+        description: 'İmzalı APK dosyasının bulunduğu geçici dal'
+        required: true
+      asset_path:
+        description: 'Dal içindeki APK dosya yolu'
+        required: true
+        default: 'ZihinPark-v1.0.0-release-signed.apk'
+      expected_sha256:
+        description: 'Doğrulama için beklenen APK SHA-256 özeti'
+        required: true
+      release_title:
+        description: 'GitHub Release başlığı'
+        required: true
+        default: 'ZihinPark v1.0.0 — İmzalı Android APK'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.asset_branch }}
+          fetch-depth: 1
+
+      - name: Verify APK SHA-256
+        env:
+          ASSET_PATH: ${{ github.event.inputs.asset_path }}
+          EXPECTED_SHA256: ${{ github.event.inputs.expected_sha256 }}
+        run: |
+          if [ ! -f "$ASSET_PATH" ]; then
+            echo "::error::Asset file not found: $ASSET_PATH"
+            exit 1
+          fi
+          ACTUAL_SHA256="$(sha256sum "$ASSET_PATH" | awk '{print $1}')"
+          echo "Actual SHA-256:   $ACTUAL_SHA256"
+          echo "Expected SHA-256: $EXPECTED_SHA256"
+          if [ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]; then
+            echo "::error::SHA-256 mismatch!"
+            exit 1
+          fi
+
+      - name: Create GitHub Release and upload signed APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag }}
+          ASSET_PATH: ${{ github.event.inputs.asset_path }}
+          RELEASE_TITLE: ${{ github.event.inputs.release_title }}
+          REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$TAG" -R "$REPO" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET_PATH" -R "$REPO" --clobber
+          else
+            gh release create "$TAG" "$ASSET_PATH" \
+              -R "$REPO" \
+              --target main \
+              --title "$RELEASE_TITLE" \
+              --notes-file RELEASE_NOTES.md
+          fi
