@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ZihinPark</string>
+    <string name="title_activity_main">ZihinPark</string>
+    <string name="package_name">tr.zihinpark.app</string>
+    <string name="custom_url_scheme">tr.zihinpark.app</string>
+</resources>

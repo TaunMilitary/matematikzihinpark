@@ -7,6 +7,14 @@ on:
         description: 'Opsiyonel: Zeki AI sunucu adresi (örn. https://uygulama-adresiniz.run.app)'
         required: false
         default: ''
+      build_type:
+        description: 'Derleme türü (release için GitHub Secrets keystore bilgileri gerekir)'
+        required: false
+        default: 'debug'
+        type: choice
+        options:
+          - debug
+          - release
 
 jobs:
   build-apk:
@@ -26,20 +34,27 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install dependencies and Capacitor Android
+      - name: Verify Android SDK and accept licenses
         run: |
-          npm install
-          npm install -D @capacitor/cli @capacitor/android
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "Using Android SDK at: $SDK_ROOT"
+          SDKMANAGER="$(command -v sdkmanager || find "$SDK_ROOT/cmdline-tools" -maxdepth 3 -name sdkmanager -type f 2>/dev/null | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::sdkmanager not found under $SDK_ROOT"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
 
       - name: Build web bundle
         env:
           VITE_API_BASE_URL: ${{ github.event.inputs.api_base_url }}
         run: npm run build
 
-      - name: Add and sync Capacitor Android project
+      - name: Sync Capacitor Android project
         run: |
           if [ ! -d "android" ]; then
             npx cap add android
@@ -47,14 +62,58 @@ jobs:
           npx cap sync android
 
       - name: Compile Debug APK
+        if: ${{ github.event.inputs.build_type != 'release' }}
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --no-daemon
 
-      - name: Upload ZihinPark APK Artifact
+      - name: Upload ZihinPark Debug APK Artifact
+        if: ${{ github.event.inputs.build_type != 'release' }}
         uses: actions/upload-artifact@v4
         with:
           name: ZihinPark-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Prepare Release Keystore (if configured)
+        if: ${{ github.event.inputs.build_type == 'release' }}
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            KEYSTORE_PATH="$RUNNER_TEMP/zihinpark-release.jks"
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+            echo "ANDROID_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+            echo "HAS_KEYSTORE=true" >> "$GITHUB_ENV"
+          else
+            echo "HAS_KEYSTORE=false" >> "$GITHUB_ENV"
+            echo "::notice::ANDROID_KEYSTORE_BASE64 secret is not configured; building unsigned release APK."
+          fi
+
+      - name: Compile Release APK
+        if: ${{ github.event.inputs.build_type == 'release' }}
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Upload ZihinPark Signed Release APK Artifact
+        if: ${{ github.event.inputs.build_type == 'release' && env.HAS_KEYSTORE == 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZihinPark-release-signed-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Upload ZihinPark Unsigned Release APK Artifact
+        if: ${{ github.event.inputs.build_type == 'release' && env.HAS_KEYSTORE != 'true' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZihinPark-release-unsigned-apk
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error

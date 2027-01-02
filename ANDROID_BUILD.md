@@ -64,7 +64,12 @@ cd android
 keytool -genkey -v -keystore zihinpark-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias zihinpark
 ```
 
-2. `android/app/build.gradle` içindeki `signingConfigs` bölümüne anahtar bilgilerinizi (ortam değişkenleri üzerinden) ekleyin.
+2. `android/app/build.gradle` içindeki `signingConfigs.release` bloğu hazırdır; aşağıdaki ortam değişkenlerini (veya Gradle `-P` özelliklerini) tanımlayarak imzalayabilirsiniz (anahtarı ve şifreleri **asla** repoya commit etmeyin):
+   - `ANDROID_KEYSTORE_PATH` — `.jks` dosyasının tam yolu
+   - `ANDROID_KEYSTORE_PASSWORD` — keystore şifresi
+   - `ANDROID_KEY_ALIAS` — anahtar takma adı (örn. `zihinpark`)
+   - `ANDROID_KEY_PASSWORD` — anahtar şifresi
+   - GitHub Actions'ta `build_type: release` için ek olarak `ANDROID_KEYSTORE_BASE64` secret'ı tanımlanır.
 3. İmzalı Release APK veya Google Play AAB üretin:
 
 ```bash
